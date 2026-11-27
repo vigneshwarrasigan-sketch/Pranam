@@ -1,1 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>Pranayama 1:4:2:1 Pacer</title>
+<style>
+  :root {
+    --bg: #0f1419;
+    --card: #182028;
+    --border: #283442;
+    --text: #eef3f7;
+    --muted: #8fa1b3;
+    --accent: #4cc9b0;
+    --hold: #e0a458;
+    --exhale: #6ca6cd;
+    --bahya: #9b87f5;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0; padding: 16px;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif;
+    background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .wrap { width: 100%; max-width: 440px; }
+  h1 { font-size: 1.15rem; margin: 4px 0 12px; text-align: center; font-weight: 600; color: var(--accent); }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; padding: 16px; margin-bottom: 12px;
+  }
+  .presets { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .preset-btn {
+    background: #12181f; border: 1px solid var(--border); color: var(--text);
+    padding: 10px 8px; border-radius: 10px; font-size: 0.85rem; text-align: left;
+  }
+  .preset-btn.active { border-color: var(--accent); background: rgba(76, 201, 176, 0.12); }
+  .preset-btn strong { display: block; font-size: 0.95rem; }
+  .preset-btn span { color: var(--muted); font-size: 0.75rem; }
 
+  .display {
+    text-align: center; padding: 24px 12px;
+    border-radius: 18px; background: #11171d; border: 1px solid var(--border);
+    margin-bottom: 12px;
+  }
+  .phase-label { font-size: 1.4rem; font-weight: 700; letter-spacing: 0.5px; margin-bottom: 4px; }
+  .cue-text { font-size: 0.85rem; color: var(--muted); min-height: 20px; margin-bottom: 10px; }
+  .timer-num { font-size: 4.5rem; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  .round-info { margin-top: 12px; font-size: 0.9rem; color: var(--muted); }
+
+  .controls { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; margin-bottom: 10px; }
+  button.main {
+    background: var(--accent); color: #081210; border: none;
+    padding: 15px; border-radius: 12px; font-size: 1.05rem; font-weight: 700;
+  }
+  button.sec {
+    background: #222d38; color: var(--text); border: 1px solid var(--border);
+    padding: 15px; border-radius: 12px; font-size: 0.95rem; font-weight: 600;
+  }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin: 10px 0; font-size: 0.9rem; }
+  select, input[type="number"] {
+    background: #11171d; color: var(--text); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font-size: 0.9rem;
+  }
+  select { max-width: 210px; }
+  details summary { cursor: pointer; font-weight: 600; color: var(--accent); font-size: 0.92rem; }
+  details ul { padding-left: 18px; margin: 8px 0 0; color: var(--muted); font-size: 0.84rem; line-height: 1.5; }
+  body.dim .card:not(.live-card) { opacity: 0.15; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pranayama 1 : 4 : 2 : 1 Pacer</h1>
+
+  <div class="card live-card">
+    <div class="display" id="displayBox">
+      <div class="phase-label" id="phaseLabel" style="color:var(--accent)">READY</div>
+      <div class="cue-text" id="cueText">Belly soft • Settle posture</div>
+      <div class="timer-num" id="timerNum">3</div>
+      <div class="round-info" id="roundInfo">Round 1 of 12 • 6 : 12 : 12 : 6</div>
+    </div>
+
+    <div class="controls">
+      <button class="main" id="startBtn" onclick="toggleRun()">Start Session</button>
+      <button class="sec" onclick="resetSession()">Reset</button>
+    </div>
+    <div class="controls" style="grid-template-columns: 1fr 1fr; margin-bottom:0;">
+      <button class="sec" style="padding:10px;font-size:0.85rem;" onclick="triggerRecovery()">45s Breath Pause</button>
+      <button class="sec" style="padding:10px;font-size:0.85rem;" onclick="document.body.classList.toggle('dim')">Dim Screen</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:0.85rem;color:var(--muted);margin-bottom:8px;">Progression Ladder (Tap to Select)</div>
+    <div class="presets" id="presetGrid"></div>
+    <div class="row" style="margin-top:12px;">
+      <span>Rounds</span>
+      <input type="number" id="roundsInput" value="12" min="1" max="36" onchange="updateSettings()" style="width:75px;text-align:center;" />
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row">
+      <span>Voice (Samantha)</span>
+      <select id="voiceSelect"></select>
+    </div>
+    <div class="row">
+      <span>Bowl Chimes</span>
+      <input type="checkbox" id="chimeToggle" checked />
+    </div>
+    <div class="row">
+      <span>Soft 1s Hold Tick</span>
+      <input type="checkbox" id="tickToggle" />
+    </div>
+    <button class="sec" style="width:100%;padding:10px;margin-top:6px;font-size:0.85rem;" onclick="testVoice()">Test Samantha Voice & Chime</button>
+  </div>
+
+  <div class="card">
+    <details>
+      <summary>Morning Execution Instructions</summary>
+      <ul>
+        <li><strong>Start Here:</strong> Run 12 continuous rounds of <strong>6 : 12 : 12 : 6</strong> (7m 12s) fasted before Shambhavi.</li>
+        <li><strong>90% Exhale Rule:</strong> Stop emptying at ~90% so your belly stays relaxed during <em>Bahya Kumbhaka</em> (Hold Empty).</li>
+        <li><strong>Zero Struggle:</strong> If throat or sternum tightens, tap <strong>45s Breath Pause</strong>, breathe normally, and resume.</li>
+        <li><strong>How to Advance:</strong> Only move to the next preset once all 12 rounds feel effortless for 3–4 days.</li>
+      </ul>
+    </details>
+  </div>
+</div>
+
+<script>
+const PRESETS = [
+  { name: "Stage 1 (Start)", r: [6, 12, 12, 6], tag: "1:2:2:1 • 7m 12s" },
+  { name: "Stage 2", r: [6, 18, 12, 6], tag: "1:3:2:1 • 8m 24s" },
+  { name: "Stage 3", r: [6, 24, 12, 6], tag: "1:4:2:1 • 9m 36s" },
+  { name: "Stage 4", r: [8, 32, 16, 8], tag: "1:4:2:1 • 12m 48s" },
+  { name: "Stage 5", r: [10, 40, 20, 10], tag: "1:4:2:1 • 16m 00s" },
+  { name: "Final Target", r: [12, 48, 24, 12], tag: "1:4:2:1 • 19m 12s" }
+];
+
+const PHASES = [
+  { label: "INHALE", speak: "Inhale", cue: "Soft belly • Expand ribs", color: "var(--accent)", freq: 396 },
+  { label: "HOLD FULL", speak: "Hold", cue: "Relax jaw, throat & shoulders", color: "var(--hold)", freq: 528 },
+  { label: "EXHALE", speak: "Exhale", cue: "Slow thread • Stop at 90% empty", color: "var(--exhale)", freq: 330 },
+  { label: "HOLD EMPTY", speak: "Hold empty", cue: "Keep 10% air cushion • Soft belly", color: "var(--bahya)", freq: 264 }
+];
+
+let selectedPreset = 0;
+let ratio = [...PRESETS[0].r];
+let totalRounds = 12;
+let currentRound = 1;
+let phaseIdx = -1;
+let secLeft = 3;
+let running = false;
+let timer = null;
+let audioCtx = null;
+
+function initPresets() {
+  const grid = document.getElementById("presetGrid");
+  grid.innerHTML = PRESETS.map((p, i) => `
+    <button class="preset-btn ${i === selectedPreset ? 'active' : ''}" onclick="selectPreset(${i})">
+      <strong>${p.r.join(' : ')}</strong>
+      <span>${p.name} (${p.tag.split('•')[0].trim()})</span>
+    </button>
+  `).join("");
+}
+
+function selectPreset(i) {
+  selectedPreset = i;
+  ratio = [...PRESETS[i].r];
+  initPresets();
+  resetSession();
+}
+
+function loadVoices() {
+  const sel = document.getElementById("voiceSelect");
+  const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith("en"));
+  if (!voices.length) return;
+  sel.innerHTML = "";
+  let samIdx = 0;
+  voices.forEach((v, idx) => {
+    const opt = document.createElement("option");
+    opt.value = v.name;
+    opt.textContent = v.name;
+    if (v.name.toLowerCase().includes("samantha")) samIdx = idx;
+    sel.appendChild(opt);
+  });
+  sel.selectedIndex = samIdx;
+}
+speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+
+function speak(text) {
+  if (!("speechSynthesis" in window)) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const chosen = document.getElementById("voiceSelect").value;
+  const v = speechSynthesis.getVoices().find(x => x.name === chosen);
+  if (v) u.voice = v;
+  u.rate = 0.88;
+  u.pitch = 1.0;
+  speechSynthesis.speak(u);
+}
+
+function playChime(freq, isTick = false) {
+  if (isTick && !document.getElementById("tickToggle").checked) return;
+  if (!isTick && !document.getElementById("chimeToggle").checked) return;
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  osc.type = "sine";
+  osc.frequency.value = isTick ? 220 : freq;
+  gain.gain.setValueAtTime(isTick ? 0.03 : 0.16, audioCtx.currentTime);
+  gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + (isTick ? 0.08 : 1.3));
+  osc.connect(gain);
+  gain.connect(audioCtx.destination);
+  osc.start();
+  osc.stop(audioCtx.currentTime + (isTick ? 0.09 : 1.35));
+}
+
+function testVoice() {
+  playChime(396);
+  speak("Three. Two. One. Inhale.");
+}
+
+function updateSettings() {
+  totalRounds = Math.max(1, parseInt(document.getElementById("roundsInput").value) || 12);
+  renderUI();
+}
+
+function renderUI() {
+  const lbl = document.getElementById("phaseLabel");
+  const cue = document.getElementById("cueText");
+  const num = document.getElementById("timerNum");
+  const rnd = document.getElementById("roundInfo");
+
+  if (phaseIdx === -1) {
+    lbl.textContent = running ? "GET READY" : "READY";
+    lbl.style.color = "var(--accent)";
+    cue.textContent = "Belly soft • Settle posture";
+    num.textContent = secLeft;
+  } else if (phaseIdx === 4) {
+    lbl.textContent = "RECOVERY BREATH";
+    lbl.style.color = "var(--accent)";
+    cue.textContent = "Breathe naturally • Reset CO2";
+    num.textContent = secLeft;
+  } else {
+    const p = PHASES[phaseIdx];
+    lbl.textContent = p.label;
+    lbl.style.color = p.color;
+    cue.textContent = p.cue;
+    num.textContent = secLeft;
+  }
+  rnd.textContent = `Round ${currentRound} of ${totalRounds} • ${ratio.join(" : ")}`;
+}
+
+function toggleRun() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+
+  if (running) {
+    running = false;
+    clearInterval(timer);
+    speechSynthesis.cancel();
+    document.getElementById("startBtn").textContent = "Resume";
+    return;
+  }
+  running = true;
+  document.getElementById("startBtn").textContent = "Pause";
+  if (phaseIdx === -1 && secLeft === 3) speak("Three");
+  timer = setInterval(tick, 1000);
+}
+
+function tick() {
+  secLeft--;
+  if (phaseIdx === -1) {
+    if (secLeft === 2) speak("Two");
+    else if (secLeft === 1) speak("One");
+    else if (secLeft <= 0) {
+      phaseIdx = 0;
+      secLeft = ratio[0];
+      playChime(PHASES[0].freq);
+      speak(PHASES[0].speak);
+    }
+    renderUI();
+    return;
+  }
+
+  if (secLeft > 0) {
+    if (phaseIdx === 1 || phaseIdx === 3) playChime(0, true);
+    renderUI();
+    return;
+  }
+
+  if (phaseIdx === 4) {
+    phaseIdx = -1;
+    secLeft = 3;
+    speak("Three");
+    renderUI();
+    return;
+  }
+
+  phaseIdx++;
+  if (phaseIdx > 3) {
+    if (currentRound >= totalRounds) {
+      running = false;
+      clearInterval(timer);
+      playChime(528);
+      speak("Session complete. Relax.");
+      document.getElementById("phaseLabel").textContent = "COMPLETE";
+      document.getElementById("cueText").textContent = `${totalRounds} rounds finished`;
+      document.getElementById("timerNum").textContent = "✓";
+      document.getElementById("startBtn").textContent = "Start Again";
+      phaseIdx = -1; currentRound = 1; secLeft = 3;
+      return;
+    }
+    currentRound++;
+    phaseIdx = 0;
+  }
+  secLeft = ratio[phaseIdx];
+  playChime(PHASES[phaseIdx].freq);
+  speak(PHASES[phaseIdx].speak);
+  renderUI();
+}
+
+function triggerRecovery() {
+  phaseIdx = 4;
+  secLeft = 45;
+  speak("Recovery pause. Breathe normally.");
+  if (!running) toggleRun();
+  renderUI();
+}
+
+function resetSession() {
+  running = false;
+  clearInterval(timer);
+  speechSynthesis.cancel();
+  phaseIdx = -1;
+  currentRound = 1;
+  secLeft = 3;
+  document.getElementById("startBtn").textContent = "Start Session";
+  renderUI();
+}
+
+initPresets();
+renderUI();
+</script>
+</body>
+</html>
