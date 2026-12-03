@@ -77,7 +77,7 @@
       <div class="phase-label" id="phaseLabel" style="color:var(--accent)">READY</div>
       <div class="cue-text" id="cueText">Belly soft • Settle posture</div>
       <div class="timer-num" id="timerNum">3</div>
-      <div class="round-info" id="roundInfo">Round 1 of 12 • 6 : 12 : 12 : 6</div>
+      <div class="round-info" id="roundInfo">Round 1 of 12 • 6 : 15 : 12 : 6</div>
     </div>
 
     <div class="controls">
@@ -119,7 +119,7 @@
     <details>
       <summary>Morning Execution Instructions</summary>
       <ul>
-        <li><strong>Start Here:</strong> Run 12 continuous rounds of <strong>6 : 12 : 12 : 6</strong> (7m 12s) fasted before Shambhavi.</li>
+        <li><strong>Current Step:</strong> Run 12 continuous rounds of <strong>6 : 15 : 12 : 6</strong> (7m 48s) fasted before Shambhavi.</li>
         <li><strong>90% Exhale Rule:</strong> Stop emptying at ~90% so your belly stays relaxed during <em>Bahya Kumbhaka</em> (Hold Empty).</li>
         <li><strong>Zero Struggle:</strong> If throat or sternum tightens, tap <strong>45s Breath Pause</strong>, breathe normally, and resume.</li>
         <li><strong>How to Advance:</strong> Only move to the next preset once all 12 rounds feel effortless for 3–4 days.</li>
@@ -130,11 +130,12 @@
 
 <script>
 const PRESETS = [
-  { name: "Stage 1 (Start)", r: [6, 12, 12, 6], tag: "1:2:2:1 • 7m 12s" },
-  { name: "Stage 2", r: [6, 18, 12, 6], tag: "1:3:2:1 • 8m 24s" },
-  { name: "Stage 3", r: [6, 24, 12, 6], tag: "1:4:2:1 • 9m 36s" },
-  { name: "Stage 4", r: [8, 32, 16, 8], tag: "1:4:2:1 • 12m 48s" },
-  { name: "Stage 5", r: [10, 40, 20, 10], tag: "1:4:2:1 • 16m 00s" },
+  { name: "Stage 1", r: [6, 12, 12, 6], tag: "1:2:2:1 • 7m 12s" },
+  { name: "Stage 2 Bridge", r: [6, 15, 12, 6], tag: "1:2.5:2:1 • 7m 48s" },
+  { name: "Stage 3", r: [6, 18, 12, 6], tag: "1:3:2:1 • 8m 24s" },
+  { name: "Stage 4", r: [6, 24, 12, 6], tag: "1:4:2:1 • 9m 36s" },
+  { name: "Stage 5", r: [8, 32, 16, 8], tag: "1:4:2:1 • 12m 48s" },
+  { name: "Stage 6", r: [10, 40, 20, 10], tag: "1:4:2:1 • 16m 00s" },
   { name: "Final Target", r: [12, 48, 24, 12], tag: "1:4:2:1 • 19m 12s" }
 ];
 
@@ -145,8 +146,8 @@ const PHASES = [
   { label: "HOLD EMPTY", speak: "Hold empty", cue: "Keep 10% air cushion • Soft belly", color: "var(--bahya)", freq: 264 }
 ];
 
-let selectedPreset = 0;
-let ratio = [...PRESETS[0].r];
+let selectedPreset = 1;
+let ratio = [...PRESETS[1].r];
 let totalRounds = 12;
 let currentRound = 1;
 let phaseIdx = -1;
